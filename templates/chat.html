@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MedAI - Hospital Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 h-screen flex overflow-hidden">
+
+
+<!-- SIDEBAR -->
+
+<div class="w-72 bg-blue-900 text-white flex flex-col p-5">
+
+    <!-- Logo -->
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold">🏥 MedAI</h1>
+        <p class="text-sm text-blue-200">Hospital AI Assistant</p>
+    </div>
+
+    <!-- New Consultation Button -->
+    <button onclick="createConsultation()"
+        class="bg-white text-blue-900 py-2 rounded-lg font-semibold mb-5 hover:bg-gray-200 transition">
+        + New Consultation
+    </button>
+
+    <!-- Consultation List -->
+    <div id="consultationList" class="flex-1 overflow-y-auto space-y-2"></div>
+
+</div>
+
+
+
+<!-- MAIN CHAT AREA -->
+
+<div class="flex-1 flex flex-col">
+
+    <!-- HEADER -->
+    <div class="bg-white shadow-md p-4 relative">
+
+        <h2 class="text-xl font-semibold text-blue-900">
+            AI Medical Consultation
+        </h2>
+        <p class="text-sm text-gray-500">
+            Secure • Confidential • Smart
+        </p>
+
+ <div class="absolute top-4 right-4 flex gap-3">
+
+    <!-- About Button -->
+    <button onclick="openAbout()"
+        class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm shadow-md">
+        About
+    </button>
+
+    <!-- Clear Chat Button -->
+    <button onclick="clearChat()"
+        class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition text-sm shadow-md">
+        Clear Chat
+    </button>
+
+</div>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="chatBox" class="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50"></div>
+
+    <!-- Input Area -->
+    <div class="bg-white p-4 flex gap-3">
+        <input id="userInput"
+            class="flex-1 border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            placeholder="Describe your symptoms...">
+        <button onclick="sendMessage()"
+            class="bg-blue-600 text-white px-6 rounded-xl hover:bg-blue-700 transition">
+            Send
+        </button>
+    </div>
+
+</div>
+
+
+
+<!-- ABOUT MODAL -->
+
+<div id="aboutModal"
+    class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+
+    <div class="bg-white w-11/12 max-w-4xl rounded-2xl shadow-2xl p-8 relative">
+
+        <button onclick="closeAbout()"
+            class="absolute top-4 right-4 text-gray-400 hover:text-red-500 text-xl">
+            ✖
+        </button>
+
+        <h2 class="text-3xl font-bold text-blue-900 text-center mb-6">
+            About MedAI Project
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-6">
+
+<div class="bg-blue-50 p-6 rounded-xl text-center">
+    <img src="/templates/static/images/G.jpg"
+         class="w-28 h-28 mx-auto rounded-full border-4 border-blue-600 object-cover">
+    <h3 class="mt-3 font-semibold text-blue-900">Project Guide</h3>
+    <p class="text-blue-600 text-sm"> Mentor</p>
+</div>
+<div class="bg-blue-50 p-6 rounded-xl text-center">
+    <img src="/templates/static/images/M1.jpg"
+         class="w-28 h-28 mx-auto rounded-full border-4 border-blue-600 object-cover">
+    <h3 class="mt-3 font-semibold text-blue-900">Member 1</h3>
+    <p class="text-blue-600 text-sm">Ritesh Shinde</p>
+</div>
+
+<!-- MEMBER 2 -->
+<div class="bg-blue-50 p-6 rounded-xl text-center">
+    <img src="/templates/static/images/M2.jpg"
+         class="w-28 h-28 mx-auto rounded-full border-4 border-blue-600 object-cover">
+    <h3 class="mt-3 font-semibold text-blue-900">Member 2</h3>
+    <p class="text-blue-600 text-sm">Shivam Mahajan</p>
+</div>
+
+<!-- MEMBER 3 -->
+<div class="bg-blue-50 p-6 rounded-xl text-center">
+    <img src="/templates/static/images/M3.jpg"
+         class="w-28 h-28 mx-auto rounded-full border-4 border-blue-600 object-cover">
+    <h3 class="mt-3 font-semibold text-blue-900">Member 3</h3>
+    <p class="text-blue-600 text-sm">Rushikesh Kadam</p>
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+
+// CONSULTATION MANAGEMENT
+
+
+let consultationCounter = 1;
+let consultations = {};
+let currentConsultation = null;
+
+function createConsultation() {
+
+    const id = consultationCounter++;
+    const name = "Consultation #" + id;
+
+    consultations[name] = [];
+    currentConsultation = name;
+
+    const list = document.getElementById("consultationList");
+
+    const item = document.createElement("div");
+    item.className = "bg-blue-700 p-2 rounded-lg flex justify-between items-center cursor-pointer";
+    item.innerHTML = `
+        <span onclick="switchConsultation('${name}')">${name}</span>
+        <button onclick="deleteConsultation('${name}', this)" class="text-red-300 hover:text-white">✖</button>
+    `;
+
+    list.appendChild(item);
+    renderChat();
+}
+
+function switchConsultation(name) {
+    currentConsultation = name;
+    renderChat();
+}
+
+function deleteConsultation(name, btn) {
+    delete consultations[name];
+    btn.parentElement.remove();
+    currentConsultation = null;
+    document.getElementById("chatBox").innerHTML = "";
+}
+
+function renderChat() {
+    const chatBox = document.getElementById("chatBox");
+    chatBox.innerHTML = "";
+
+    if (!currentConsultation) return;
+
+    consultations[currentConsultation].forEach(msg => {
+        chatBox.innerHTML += msg;
+    });
+}
+
+
+
+// CHAT FUNCTION
+
+
+function sendMessage() {
+
+    if (!currentConsultation) return alert("Create a consultation first!");
+
+    const input = document.getElementById("userInput");
+    const message = input.value.trim();
+    if (!message) return;
+
+    const chatBox = document.getElementById("chatBox");
+
+    // User message
+    const userMsg = `
+        <div class="text-right">
+            <div class="inline-block bg-blue-600 text-white px-4 py-2 rounded-xl">
+                ${message}
+            </div>
+        </div>
+    `;
+
+    consultations[currentConsultation].push(userMsg);
+    chatBox.innerHTML += userMsg;
+
+    input.value = "";
+
+    // AI typing animation
+    const aiDiv = document.createElement("div");
+    aiDiv.className = "text-left";
+    aiDiv.innerHTML = `
+        <div class="inline-block bg-white px-4 py-2 rounded-xl border">
+            <span class="typing">Analyzing...</span>
+        </div>
+    `;
+    chatBox.appendChild(aiDiv);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // Send to backend
+    fetch("/get", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "msg=" + encodeURIComponent(message)
+    })
+    .then(res => res.text())
+    .then(data => {
+        aiDiv.innerHTML = `
+            <div class="inline-block bg-white px-4 py-2 rounded-xl border">
+                ${data}
+            </div>
+        `;
+        consultations[currentConsultation].push(aiDiv.outerHTML);
+    });
+}
+
+
+// ABOUT MODAL
+
+
+function openAbout() {
+    document.getElementById("aboutModal").classList.remove("hidden");
+    document.getElementById("aboutModal").classList.add("flex");
+}
+
+function closeAbout() {
+    document.getElementById("aboutModal").classList.add("hidden");
+    document.getElementById("aboutModal").classList.remove("flex");
+}
+
+
+
+// CLEAR CHAT
+
+
+function clearChat() {
+    if (!currentConsultation) return;
+    consultations[currentConsultation] = [];
+    renderChat();
+}
+
+</script>
+
+</body>
+</html>
